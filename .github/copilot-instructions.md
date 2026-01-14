@@ -1,9 +1,15 @@
 # Copilot Instructions — BTEC Smart Platform & Backend
 Short, actionable guide to get an AI coding agent productive in this repo.
 
-Big picture
-- Major components: `backend/` (FastAPI microservices), `Flutter/` (mobile/web UI), `frontend/` (Next.js), `gateway/`, plus orchestration via top-level `docker-compose*.yml`.
--- Pattern: thin HTTP routers live in `backend/app/api/` and delegate persistence/logic to `backend/app` helpers (see `backend/app/crud.py`, `backend/app/deps.py`). DB models use `SQLModel` in `backend/app/models.py`. Migrations live under `backend/alembic/`.
+Project Context & Architecture
+- Project: **BTEC Smart Platform** — an educational platform with a Flutter frontend and microservices backend orchestrated via `docker-compose*.yml`.
+- Goals: Enable smart assessments, a virtual AI tutor, and integrated educational simulations.
+- Core Stack: FastAPI backend (code under `backend/app/`), `SQLModel` for DB models (`backend/app/models.py`), and Alembic for migrations (`backend/alembic/`).
+- Key Features: API endpoints in `backend/app/api/`; business & persistence logic in `backend/app/crud.py` and `backend/app/deps.py`; comprehensive tests in `backend/tests/`; management and helper scripts in `backend/scripts/`.
+- Extras: Optional `BTEC-Virtual-World/` submodule for simulation assets; healthchecks via `auto_healthcheck.py` / `healthcheck.py`.
+- Dev Workflow: Full stack: `docker compose up --build`. Local backend: `cd backend` → `uvicorn app.main:app --reload`. CI/tests: `bash backend/scripts/test.sh`.
+- Design Philosophy: Microservices with "thin routers" (keep business logic in helpers/CRUD), strong emphasis on unit/integration testing, and CI compliance.
+- Significance: A containerized, scalable solution prepared for AI and simulation integration.
 
 Quick dev & debug commands
 - Start full stack (recommended for integration): `docker compose up --build` (see `docker-compose.yml` and `docker-compose-microservices.yml`).
