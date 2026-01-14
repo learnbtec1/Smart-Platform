@@ -3,7 +3,7 @@ Short, actionable guide to get an AI coding agent productive in this repo.
 
 Big picture
 - Major components: `backend/` (FastAPI microservices), `Flutter/` (mobile/web UI), `frontend/` (Next.js), `gateway/`, plus orchestration via top-level `docker-compose*.yml`.
-- Pattern: thin HTTP routers live in `backend/app/api/` and delegate business logic to `backend/app/services/`. DB models use `SQLModel` in `backend/app/models.py`. Migrations live under `backend/alembic/`.
+-- Pattern: thin HTTP routers live in `backend/app/api/` and delegate persistence/logic to `backend/app` helpers (see `backend/app/crud.py`, `backend/app/deps.py`). DB models use `SQLModel` in `backend/app/models.py`. Migrations live under `backend/alembic/`.
 
 Quick dev & debug commands
 - Start full stack (recommended for integration): `docker compose up --build` (see `docker-compose.yml` and `docker-compose-microservices.yml`).
@@ -16,24 +16,26 @@ Quick dev & debug commands
 
 Conventions & project-specific patterns
 - Routing: add thin routers to `backend/app/api/` and register them in `backend/app/api/main.py`. App composition occurs in `backend/app/main.py`.
-- Services: implement feature logic in `backend/app/services/<feature>.py`. Unit tests should import these service functions directly (see `backend/tests/`).
+-- Services/logic: this repo places business & persistence helpers in `backend/app/crud.py`, `backend/app/deps.py`, and small modules under `backend/app/`. Unit tests import those functions directly (see `backend/tests/`).
 - Models & migrations: keep models in `backend/app/models.py` (SQLModel). When changing persistent models, add an Alembic revision and commit it under `backend/alembic/versions/`.
 - Healthchecks & helpers: use `healthcheck.py`, `auto_healthcheck.py`, and scripts in `backend/scripts/` for CI-friendly flows.
 
 Integration & environment notes
 - CORS is configured in `backend/app/main.py`; add origins via the `EXTRA_CORS_ORIGINS` env var.
 - Services communicate over HTTP. Use `docker compose` for multi-service integration tests to replicate runtime topology.
-- Read-only/static simulator assets live in `BTEC-Virtual-World/` (submodule). Update with `git submodule update --init --recursive` when needed.
+ - Services communicate over HTTP. Use `docker compose` for multi-service integration tests to replicate runtime topology.
+ - Read-only/static simulator assets (optional submodule) may be under `BTEC-Virtual-World/`. If present, update with `git submodule update --init --recursive`.
 
 Where AI agents should work
-- Prefer changing `backend/app/services/` and `backend/tests/`. Avoid large router/recomposition edits unless necessary.
+- Prefer changing `backend/app` helpers (`crud.py`, `deps.py`, `models.py`) and `backend/tests/`. Avoid large router/recomposition edits unless necessary; keep routers in `backend/app/api/` thin.
 - For DB schema changes: update `backend/app/models.py`, generate an Alembic revision, and run `alembic upgrade head` locally against a dev DB.
 
 Key files to inspect first
 - `backend/app/main.py` — app bootstrap, middleware, CORS
 - `backend/app/api/main.py` — router registration
-- `backend/app/services/` — core business logic and scoring
-- `backend/app/models.py` — SQLModel DB definitions
+-- `backend/app/crud.py` — persistence/business helpers
+-- `backend/app/models.py` — SQLModel DB definitions
+-- `backend/app/schemas.py` — request/response Pydantic models
 - `backend/alembic/` — migrations and versions
 - `backend/scripts/test.sh` — CI/local test runner
 - `docker-compose-microservices.yml` / `docker-compose.yml` — service wiring
@@ -79,7 +81,7 @@ Conventions & project-specific patterns
 Integration & environment notes
 - CORS: configured in `backend/app/main.py`; supply extra origins via `EXTRA_CORS_ORIGINS` env var.
 - Services communicate over HTTP; use `docker compose` to reproduce multi-service behavior for integration testing.
-- Read-only/static assets (simulator/world) live in `BTEC-Virtual-World/` as a submodule; update with `git submodule update --init --recursive`.
+- Read-only/static assets (simulator/world) may be provided via an optional `BTEC-Virtual-World/` submodule; if present, update with `git submodule update --init --recursive`.
 
 Key files to inspect first
 - `backend/app/main.py` — app bootstrap, middleware, CORS
@@ -166,47 +168,57 @@ Short, actionable guidance to get an AI coding agent productive in this repo.
 
 ## Quick dev commands (examples)
 - Start full stack locally: `docker compose up --build`
-- Enter backend container: `docker compose exec backend bash`
-- Run backend locally (repo root):
+# Copilot Instructions — BTEC Smart Platform
+Short, actionable guide to get an AI coding agent productive in this repo.
+
+Big picture
+- Components: `backend/` (FastAPI microservices), `frontend/` (Next.js), `Flutter/` (mobile/web UI), `gateway/`, and top-level orchestration via `docker-compose*.yml`.
+- Pattern: thin routers in `backend/app/api/` delegate to business logic in `backend/app/services/`. DB models use `SQLModel` (`backend/app/models.py`) and Alembic migrations live under `backend/alembic/`.
+
+Quick commands (most useful)
+- Start full stack: `docker compose up --build` (see `docker-compose.yml`, `docker-compose-microservices.yml`).
+- Backend local dev (repo root):
   - `cd backend`
-  - `python -m venv .venv && source .venv/bin/activate` (or use Windows PowerShell venv activation)
+  - `python -m venv .venv` then activate (`.venv\\Scripts\\Activate.ps1` on Windows)
   - `uvicorn app.main:app --reload`
-- Run tests: `bash backend/scripts/test.sh` or `cd backend && pytest -q`
-- Create migrations (from `backend/`): `alembic revision --autogenerate -m "msg"` then `alembic upgrade head`
-- Update submodule: `git submodule update --init --recursive`
+- Enter backend container: `docker compose exec backend bash` (inspect env, run migrations/tests).
+- Run tests (CI-like): `bash backend/scripts/test.sh` or `cd backend && pytest -q`.
+- Migrations (from `backend/`): `alembic revision --autogenerate -m "msg"` then `alembic upgrade head`.
 
-## Backend conventions (concrete)
-- Routes: place thin routers under `backend/app/api/` (see `backend/app/api/main.py`) and compose them on `app` in `backend/app/main.py`.
-- Services: put business logic in `backend/app/services/<feature>.py`; tests should target services directly under `backend/tests/`.
-- Models & schemas: use `SQLModel` in `backend/app/models.py`; use Pydantic request/response models (co-locate with the route or use a `schemas.py` per feature).
-- Migrations: Alembic lives under `backend/alembic/` and revisions under `backend/alembic/versions/`.
+Where to make changes
+- Preferred: `backend/app/services/` (business logic) and `backend/tests/` (unit tests).
+- Avoid large router or app-composition edits unless necessary; routers live in `backend/app/api/` and are registered via `backend/app/api/main.py`.
 
-## Frontend (Flutter) conventions
-- Feature layout: `Flutter/lib/features/<feature>/` with `view.dart`, `controller.dart`, and `widgets/`.
-- Keep business logic in controllers/services (not StatefulWidgets).
-- Fonts/assets: declared in `Flutter/pubspec.yaml` (primary font: Cairo).
+Repo conventions & examples
+- Routing: routers are thin — validation and logic belong in services (`backend/app/services/*`). See [backend/app/api/main.py](backend/app/api/main.py).
+- Services: implement feature functions and keep them testable; tests import service functions directly (see [backend/tests](backend/tests)).
+- Models: single source of truth in [backend/app/models.py](backend/app/models.py) using `SQLModel`. Commit Alembic revisions under [backend/alembic/versions](backend/alembic/versions).
+- Healthchecks: `healthcheck.py` and `auto_healthcheck.py` are used by CI and orchestration flows.
 
-## Integration notes
-- CORS: configured in `backend/app/main.py` and can be extended via the `EXTRA_CORS_ORIGINS` env var.
-- Services communicate over HTTP; prefer `docker compose` for integration testing to mirror network topology.
+Integration notes
+- CORS is configured in [backend/app/main.py](backend/app/main.py); use `EXTRA_CORS_ORIGINS` to add origins.
+- Services communicate over HTTP; use `docker compose` to replicate runtime topology during integration testing.
+ - Static simulator assets (optional submodule) may be in `BTEC-Virtual-World/`. If present, update with `git submodule update --init --recursive`.
 
-## Key files to inspect
-- `backend/app/main.py` — app bootstrap and CORS setup
-- `backend/app/api/main.py` — router composition
-- `backend/app/services/` — business logic and AI scoring
-- `backend/app/models.py` — `SQLModel` definitions
-- `backend/alembic/` — migration config and versions
-- `backend/scripts/test.sh` — test runner helper
+Key files to inspect first
+- `backend/app/main.py` — app bootstrap and middleware
+- `backend/app/api/main.py` — router registration
+- `backend/app/services/` — service implementations
+- `backend/app/models.py` — SQLModel definitions
+- `backend/alembic/` — migrations
+- `backend/scripts/test.sh` — CI/local test runner
+- `docker-compose-microservices.yml` / `docker-compose.yml` — orchestration
 
-## Practical checklist — add a backend endpoint
-1. Add/update `SQLModel` in `backend/app/models.py` (add Alembic revision if persistent).
-2. Add Pydantic request/response models (near route or in `schemas.py`).
-3. Implement logic in `backend/app/services/<feature>.py` and add unit tests in `backend/tests/`.
-4. Add thin router in `backend/app/api/<feature>.py` and include it via `backend/app/api/main.py`.
-5. Run migrations and CI tests.
+Practical checklist — add a backend endpoint
+1. Update `backend/app/models.py` (SQLModel) if persistence changes are needed, then create an Alembic revision.
+2. Add Pydantic request/response models near the router or in `schemas.py`.
+3. Implement logic in `backend/app/services/<feature>.py` and add unit tests under `backend/tests/`.
+4. Add a thin router at `backend/app/api/<feature>.py` and register it in `backend/app/api/main.py`.
+5. Run `backend/scripts/test.sh` and `alembic upgrade head` locally before pushing.
 
----
-If you'd like, I can:
-- scaffold an example endpoint + service + test (pick a feature name), or
-- replace the original `.github/copilot-instructions.md` with this cleaned draft.
-```
+Quick tips for agents
+- Keep changes minimal and consistent with existing patterns (thin routers, service functions, `SQLModel`).
+- Always run `backend/scripts/test.sh` to reproduce CI environment.
+- For DB changes, prefer generating Alembic revisions and testing migrations locally.
+
+If you'd like I can scaffold a feature (service + tests + router). Tell me the feature name and I will implement it.
