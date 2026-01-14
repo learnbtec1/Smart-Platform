@@ -32,3 +32,38 @@ def create_course(db: Session, course: schemas.CourseCreate):
 
 def get_courses(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models.Course).offset(skip).limit(limit).all()
+
+
+# --- UserFile helpers ---
+def create_user_file(db: Session, file_id: str, owner_id: str, original_filename: str, stored_path: str, content_type: str | None = None, size: int | None = None):
+    uf = models.UserFile(id=file_id, owner_id=owner_id, original_filename=original_filename, stored_path=stored_path, content_type=content_type, size=size)
+    db.add(uf)
+    db.commit()
+    db.refresh(uf)
+    return uf
+
+
+# --- StudentProgress CRUD helpers ---
+def get_student_progress_for_user(db: Session, user_id: str):
+    return db.query(models.StudentProgress).filter(models.StudentProgress.user_id == user_id).all()
+
+
+def get_student_progress_by_lesson(db: Session, user_id: str, lesson_id: str):
+    return db.query(models.StudentProgress).filter(models.StudentProgress.user_id == user_id, models.StudentProgress.lesson_id == lesson_id).first()
+
+
+def create_or_update_student_progress(db: Session, progress_obj: dict):
+    """Create or update a StudentProgress record.
+
+    progress_obj must include: id, user_id, lesson_id (optional), progress_percentage, last_score (optional), attempts, struggling
+    """
+    sp = db.query(models.StudentProgress).filter(models.StudentProgress.id == progress_obj.get("id")).first()
+    if not sp:
+        sp = models.StudentProgress(**progress_obj)
+        db.add(sp)
+    else:
+        for k, v in progress_obj.items():
+            setattr(sp, k, v)
+    db.commit()
+    db.refresh(sp)
+    return sp
