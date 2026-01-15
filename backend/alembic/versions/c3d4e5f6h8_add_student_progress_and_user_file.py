@@ -5,11 +5,25 @@ Revises: b2c3d4e5f6g7
 Create Date: 2026-01-14 00:00:00.000000
 
 """
-from alembic import op
 import sqlalchemy as sa
 
-revision = 'c3d4e5f6h8'
-down_revision = 'b2c3d4e5f6g7'
+from alembic import op
+
+revision = "c3d4e5f6h8"
+down_revision = "b2c3d4e5f6g7"
+"""add_student_progress_and_user_file
+
+Revision ID: c3d4e5f6h8
+Revises: b2c3d4e5f6g7
+Create Date: 2026-01-14 00:00:00.000000
+
+"""
+import sqlalchemy as sa
+
+from alembic import op
+
+revision = "c3d4e5f6h8"
+down_revision = "b2c3d4e5f6g7"
 branch_labels = None
 depends_on = None
 

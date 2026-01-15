@@ -1,12 +1,12 @@
 fastapi
 uvicorn[standard]
-sqlalchemy>=1.4
-psycopg2-binary
+sqlalchemy >= 1.4
+psycopg2 - binary
 alembic
 passlib[bcrypt]
-python-jose[cryptography]
-python-multipart
+python - jose[cryptography]
+python - multipart
 pydantic
-python-dotenv
+python - dotenv
 pytest
 httpx

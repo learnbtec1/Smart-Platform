@@ -1,4 +1,5 @@
-﻿from sqlmodel import create_engine, Session, select
+﻿from sqlmodel import Session, create_engine, select
+
 from app.models import KnowledgeItem
 
 # الاتصال بقاعدة البيانات
@@ -9,10 +10,10 @@ with Session(engine) as session:
     # جلب كل أسماء الملفات المخزنة
     statement = select(KnowledgeItem.source_file)
     results = session.exec(statement).all()
-    
+
     # فلترة الأسماء لتكون فريدة (بدون تكرار)
     unique_files = set(results)
-    
+
     print(f"\n📂 Files found in Database ({len(unique_files)} files):")
     print("-" * 50)
     if unique_files:

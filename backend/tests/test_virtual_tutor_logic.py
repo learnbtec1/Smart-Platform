@@ -1,12 +1,14 @@
-from sqlmodel import SQLModel, create_engine, Session
+from sqlmodel import Session, SQLModel, create_engine
 
-from app.models import User, StudentProgress, StudentProgressCreate
+from app.models import StudentProgress, StudentProgressCreate, User
 from app.virtual_tutor import recommend_remediation
+
 
 def setup_in_memory_db():
     engine = create_engine("sqlite:///:memory:", echo=False)
     SQLModel.metadata.create_all(engine)
     return engine
+
 
 def test_recommend_remediation_basic():
     engine = setup_in_memory_db()
@@ -18,8 +20,12 @@ def test_recommend_remediation_basic():
         session.refresh(user)
 
         # add progress entries
-        sp1 = StudentProgressCreate(module_name="Electrical Basics", progress=50, struggling=False)
-        sp2 = StudentProgressCreate(module_name="Advanced Circuits", progress=30, struggling=True)
+        sp1 = StudentProgressCreate(
+            module_name="Electrical Basics", progress=50, struggling=False
+        )
+        sp2 = StudentProgressCreate(
+            module_name="Advanced Circuits", progress=30, struggling=True
+        )
         s1 = StudentProgress.model_validate(sp1, update={"user_id": user.id})
         s2 = StudentProgress.model_validate(sp2, update={"user_id": user.id})
         session.add(s1)

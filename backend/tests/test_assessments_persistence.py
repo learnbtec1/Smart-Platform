@@ -1,5 +1,6 @@
 from sqlmodel import select
-from app.schemas import Assessment
+
+from app.models import Assessment
 
 
 def test_assessment_persistence(client, db):

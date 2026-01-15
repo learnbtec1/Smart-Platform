@@ -1,28 +1,37 @@
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
-from app.main import app
+
 from app.api import deps
-from app.models import User, StudentProgress, StudentProgressCreate
+from app.main import app
+from app.models import StudentProgress, StudentProgressCreate, User
+
 
 def setup_in_memory_db():
-    engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    engine = create_engine(
+        "sqlite:///:memory:", connect_args={"check_same_thread": False}
+    )
     SQLModel.metadata.create_all(engine)
     return engine
 
+
 def test_virtual_tutor_endpoint():
     engine = setup_in_memory_db()
-    
+
     # 1. Create Data
     with Session(engine) as session:
         user = User(email="client@example.com", hashed_password="x")
         session.add(user)
         session.commit()
         session.refresh(user)
-        
+        # allow `user` to be used outside the session scope (e.g., dependency overrides)
+        session.expunge(user)
+
         sp = StudentProgress.model_validate(
-            StudentProgressCreate(module_name="Module A", progress=40, struggling=False), 
-            update={"user_id": user.id}
+            StudentProgressCreate(
+                module_name="Module A", progress=40, struggling=False
+            ),
+            update={"user_id": user.id},
         )
         session.add(sp)
         session.commit()
@@ -44,10 +53,12 @@ def test_virtual_tutor_endpoint():
     # 3. Run Test
     client = TestClient(app)
     # The fix: sending module_name as a query param
-    resp = client.get("/api/v1/virtual-tutor/recommendations", params={"module_name": "Module A"})
-    
+    resp = client.get(
+        "/api/v1/virtual-tutor/recommendations", params={"module_name": "Module A"}
+    )
+
     # Cleanup
     app.dependency_overrides.clear()
-    
+
     # Assert
     assert resp.status_code == 200, f"Error: {resp.text}"

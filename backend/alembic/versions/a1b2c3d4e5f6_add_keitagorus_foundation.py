@@ -5,13 +5,39 @@ Revises:
 Create Date: 2026-01-04 00:00:00.000000
 
 \"\"\"
+"""add_keitagorus_foundation
+
+Revision ID: a1b2c3d4e5f6
+Revises: 
+Create Date: 2026-01-04 00:00:00.000000
+
+"""
+
+"""add_keitagorus_foundation
+
+Revision ID: a1b2c3d4e5f6
+Revises: 
+Create Date: 2026-01-04 00:00:00.000000
+
+"""
 from alembic import op
+
+"""add_keitagorus_foundation
+
+Revision ID: a1b2c3d4e5f6
+Revises: 
+Create Date: 2026-01-04 00:00:00.000000
+
+"""
 import sqlalchemy as sa
+
+from alembic import op
 
 revision = 'a1b2c3d4e5f6'
 down_revision = None
 branch_labels = None
 depends_on = None
+
 
 def upgrade():
     op.create_table(
@@ -35,10 +61,8 @@ def upgrade():
         sa.Column('struggling', sa.Boolean(), nullable=False, server_default="false"),
         sa.Column('updated_at', sa.DateTime(), nullable=False),
     )
-    # Add ar_model_url to lesson/item if exists
-    # op.add_column('item', sa.Column('ar_model_url', sa.String(length=2048), nullable=True))
+
 
 def downgrade():
-    # op.drop_column('item', 'ar_model_url')
     op.drop_table('student_progress')
     op.drop_table('user_file')

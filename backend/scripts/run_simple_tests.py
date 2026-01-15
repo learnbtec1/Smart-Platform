@@ -1,5 +1,5 @@
-import importlib.util
 import glob
+import importlib.util
 import os
 import sys
 

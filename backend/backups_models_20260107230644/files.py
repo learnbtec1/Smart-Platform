@@ -1,10 +1,13 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 import os
 from uuid import uuid4
-from ..deps import get_db, get_current_user
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+
+from ..deps import get_current_user, get_db
 
 router = APIRouter(prefix="/files", tags=["files"])
 UPLOAD_DIR = os.getenv("UPLOAD_DIR", "/app/uploads")
+
 
 @router.post("/upload")
 async def upload_file(file: UploadFile = File(...), user=Depends(get_current_user)):

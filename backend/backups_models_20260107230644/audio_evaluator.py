@@ -1,5 +1,6 @@
 try:
     import whisper
+
     _whisper_available = True
 except Exception:
     whisper = None  # type: ignore
@@ -12,6 +13,7 @@ if _whisper_available:
     except Exception:
         _model = None
 
+
 def transcribe_audio(file_path: str) -> str:
     """Transcribe an audio file using Whisper if available.
 
@@ -19,6 +21,8 @@ def transcribe_audio(file_path: str) -> str:
     a RuntimeError to indicate transcription is unavailable.
     """
     if not _whisper_available or _model is None:
-        raise RuntimeError("Whisper is not installed or model failed to load; audio transcription unavailable")
+        raise RuntimeError(
+            "Whisper is not installed or model failed to load; audio transcription unavailable"
+        )
     result = _model.transcribe(file_path, language="en")
     return result.get("text", "")

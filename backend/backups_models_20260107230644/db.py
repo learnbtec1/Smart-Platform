@@ -22,7 +22,9 @@ def init_db(session: Session) -> None:
         from sqlmodel import SQLModel
 
         # Create tables when using an in-memory SQLite or when DB_URL_OVERRIDE is set
-        if getattr(settings, "DB_URL_OVERRIDE", None) or "sqlite" in str(settings.SQLALCHEMY_DATABASE_URI):
+        if getattr(settings, "DB_URL_OVERRIDE", None) or "sqlite" in str(
+            settings.SQLALCHEMY_DATABASE_URI
+        ):
             SQLModel.metadata.create_all(engine)
     except Exception:
         pass
@@ -31,7 +33,9 @@ def init_db(session: Session) -> None:
         # Import models here to avoid circular import during module load
         from app.models import User, UserCreate
 
-        user = session.exec(select(User).where(User.email == settings.FIRST_SUPERUSER)).first()
+        user = session.exec(
+            select(User).where(User.email == settings.FIRST_SUPERUSER)
+        ).first()
         if not user:
             user_in = UserCreate(
                 email=settings.FIRST_SUPERUSER,

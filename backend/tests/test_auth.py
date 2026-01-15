@@ -27,7 +27,9 @@ def test_token_expiration(client: TestClient) -> None:
     # Create an already-expired token and ensure it's rejected by protected endpoints
     from app.utils import create_access_token
 
-    expired = create_access_token({"sub": settings.FIRST_SUPERUSER}, expires_delta=timedelta(seconds=-10))
+    expired = create_access_token(
+        {"sub": settings.FIRST_SUPERUSER}, expires_delta=timedelta(seconds=-10)
+    )
     headers = {"Authorization": f"Bearer {expired}"}
     r = client.post(f"{settings.API_V1_STR}/login/test-token", headers=headers)
     assert r.status_code == 401

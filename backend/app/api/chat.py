@@ -1,27 +1,30 @@
+import random
+import time
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-import time
-import random
 
 router = APIRouter()
 
-class ChatRequest(BaseModel):
-    message: str
 
-@router.post("/")
+class ChatRequest(BaseModel):
+    prompt: str
+
+
+@router.post("/query")
 async def chat_with_tutor(data: ChatRequest):
-    time.sleep(1) # محاكاة التفكير
-    user_msg = data.message.lower()
-    
-    response = "أنا هنا. "
-    
+    time.sleep(0.1)  # small delay for tests
+    user_msg = data.prompt.lower()
+
+    response = "I'm here."
+
     if "pass" in user_msg or "مقبول" in user_msg:
-        response = "للحصول على **Pass**، ركز على الوصف الدقيق والشرح الواضح للمفاهيم."
+        response = "To achieve Pass, focus on clear descriptions and explanations."
     elif "merit" in user_msg or "جيد" in user_msg:
-        response = "للحصول على **Merit**، يجب عليك التحليل والمقارنة بين الأساليب المختلفة."
+        response = "To achieve Merit, provide analysis and compare approaches."
     elif "distinction" in user_msg or "امتياز" in user_msg:
-        response = "للوصول إلى **Distinction**، قدم تقييماً نقدياً وحلولاً مبررة بالأدلة."
+        response = "For Distinction, provide critical evaluation and evidence-backed solutions."
     else:
-        response = "أهلاً بك! اسألني عن معايير BTEC (Pass, Merit, Distinction)."
-        
+        response = "Hi — ask me about BTEC criteria (Pass, Merit, Distinction)."
+
     return {"response": response}

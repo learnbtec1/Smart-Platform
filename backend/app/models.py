@@ -1,62 +1,77 @@
-from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, DateTime, Float, BigInteger
-from sqlalchemy.orm import relationship
-from .database import Base
+﻿import uuid
 from datetime import datetime
+from typing import Optional
+
+from sqlmodel import Field, SQLModel
+
+# IMPORT SCHEMAS TO BRIDGE TESTS
+from app.schemas import (AssessmentCreate, AssessmentOut, AssignmentCreate,
+                         AssignmentOut, ItemCreate, ItemOut, ItemUpdate,
+                         LearningMaterialCreate, LearningMaterialOut,
+                         LearningMaterialUpdate, Msg, StudentProgressCreate,
+                         Token, TokenPayload, UserCreate, UserOut, UserUpdate)
 
 
-class User(Base):
-    __tablename__ = "users"
-    id = Column(Integer, primary_key=True, index=True)
-    email = Column(String, unique=True, index=True, nullable=False)
-    hashed_password = Column(String, nullable=False)
-    is_active = Column(Boolean, default=True)
-    is_superuser = Column(Boolean, default=False)
+class User(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
+    email: str = Field(unique=True, index=True)
+    hashed_password: str
+    full_name: Optional[str] = None
+    is_active: bool = True
+    is_superuser: bool = False
+    is_teacher: bool = False
 
 
-class Course(Base):
-    __tablename__ = "courses"
-    id = Column(Integer, primary_key=True, index=True)
-    title = Column(String, index=True)
-    description = Column(Text, nullable=True)
+class Item(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
+    title: str
+    description: Optional[str] = None
+    owner_id: str = Field(foreign_key="user.id")
 
 
-class Lesson(Base):
-    __tablename__ = "lessons"
-    id = Column(Integer, primary_key=True, index=True)
-    course_id = Column(Integer, ForeignKey("courses.id"))
-    title = Column(String)
-    content = Column(Text, nullable=True)
-    course = relationship("Course", backref="lessons")
+class Assignment(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    title: str
+    description: Optional[str] = None
+    module_name: Optional[str] = None
 
 
-class Submission(Base):
-    __tablename__ = "submissions"
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
-    lesson_id = Column(Integer, ForeignKey("lessons.id"))
-    filename = Column(String)
+class Submission(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    assignment_id: int
+    student_id: str
+    content_text: Optional[str] = None
+    grade: Optional[int] = None
+    feedback: Optional[str] = None
 
 
-# Optional user file metadata table (matches existing migrations)
-class UserFile(Base):
-    __tablename__ = "user_file"
-    id = Column(String, primary_key=True)
-    owner_id = Column(String, nullable=False)
-    original_filename = Column(String, nullable=False)
-    stored_path = Column(String, nullable=False)
-    content_type = Column(String, nullable=True)
-    size = Column(BigInteger, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+class Assessment(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    question: str
+    level: str
+    major: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 
-# Student progress model used by the virtual tutor
-class StudentProgress(Base):
-    __tablename__ = "student_progress"
-    id = Column(String, primary_key=True)
-    user_id = Column(String, nullable=False)
-    lesson_id = Column(String, nullable=True)
-    progress_percentage = Column(Integer, nullable=False, default=0)
-    last_score = Column(Float, nullable=True)
-    attempts = Column(Integer, nullable=False, default=0)
-    struggling = Column(Boolean, nullable=False, default=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+class LearningMaterial(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
+    title: str
+    description: str
+    content: str
+    author_id: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class StudentProgress(SQLModel, table=True):
+    __tablename__ = "studentprogress"  # FIX MISSING TABLE
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: str
+    module_name: str
+    progress: int
+    struggling: bool = False
+
+
+class KnowledgeItem(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    topic: str
+    content: str

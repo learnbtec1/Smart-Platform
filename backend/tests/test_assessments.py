@@ -1,5 +1,5 @@
-from app.services.assessments import assess_question
 from app.core.config import settings
+from app.services.assessments import assess_question
 
 
 def test_assess_question_basic():

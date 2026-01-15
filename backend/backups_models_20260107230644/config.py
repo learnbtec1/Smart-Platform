@@ -1,19 +1,11 @@
-
 # app/core/config.py
 import json
 import secrets
 import warnings
 from typing import Annotated, Any, Literal
 
-from pydantic import (
-    AnyUrl,
-    BeforeValidator,
-    EmailStr,
-    HttpUrl,
-    PostgresDsn,
-    computed_field,
-    model_validator,
-)
+from pydantic import (AnyUrl, BeforeValidator, EmailStr, HttpUrl, PostgresDsn,
+                      computed_field, model_validator)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing_extensions import Self
 
@@ -35,7 +27,9 @@ def parse_cors(v: Any) -> list[str] | str:
             try:
                 parsed = json.loads(v)
                 if isinstance(parsed, list):
-                    return [str(i).strip().rstrip("/") for i in parsed if str(i).strip()]
+                    return [
+                        str(i).strip().rstrip("/") for i in parsed if str(i).strip()
+                    ]
                 return v
             except json.JSONDecodeError:
                 pass
@@ -52,7 +46,7 @@ def parse_cors(v: Any) -> list[str] | str:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",             # ضع .env بجانب الكود (داخل WORKDIR)
+        env_file=".env",  # ضع .env بجانب الكود (داخل WORKDIR)
         env_ignore_empty=True,
         extra="ignore",
     )
@@ -65,14 +59,18 @@ class Settings(BaseSettings):
     ENVIRONMENT: Literal["local", "staging", "production"] = "local"
 
     # CORS
-    BACKEND_CORS_ORIGINS: Annotated[list[AnyUrl] | str, BeforeValidator(parse_cors)] = []
+    BACKEND_CORS_ORIGINS: Annotated[
+        list[AnyUrl] | str, BeforeValidator(parse_cors)
+    ] = []
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def all_cors_origins(self) -> list[str]:
         origins: list[str] = []
         if isinstance(self.BACKEND_CORS_ORIGINS, list):
-            origins.extend([str(origin).rstrip("/") for origin in self.BACKEND_CORS_ORIGINS])
+            origins.extend(
+                [str(origin).rstrip("/") for origin in self.BACKEND_CORS_ORIGINS]
+            )
         elif isinstance(self.BACKEND_CORS_ORIGINS, str):
             origins.append(self.BACKEND_CORS_ORIGINS.rstrip("/"))
         if self.FRONTEND_HOST:
@@ -153,7 +151,9 @@ class Settings(BaseSettings):
     def _enforce_non_default_secrets(self) -> Self:
         # لا حاجة لفحص SECRET_KEY لأنه يولد عشوائيًا
         self._check_default_secret("POSTGRES_PASSWORD", self.POSTGRES_PASSWORD)
-        self._check_default_secret("FIRST_SUPERUSER_PASSWORD", self.FIRST_SUPERUSER_PASSWORD)
+        self._check_default_secret(
+            "FIRST_SUPERUSER_PASSWORD", self.FIRST_SUPERUSER_PASSWORD
+        )
         return self
 
 

@@ -1,4 +1,4 @@
-from backend.app.services.example import get_example, create_example
+from backend.app.services.example import create_example, get_example
 
 
 def test_get_example():

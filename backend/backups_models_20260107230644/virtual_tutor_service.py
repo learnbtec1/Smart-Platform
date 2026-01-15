@@ -1,7 +1,9 @@
-from typing import List, Optional
-from sqlmodel import Session
-from app.models import StudentProgress
 from datetime import datetime
+from typing import List, Optional
+
+from sqlmodel import Session
+
+from app.models import StudentProgress
 
 
 def greet_student(name: str) -> str:
@@ -22,7 +24,9 @@ def recommend_learning(session: Session, student_id: Optional[str] = None) -> Li
             "Review feedback from previous tasks and focus on weak areas.",
         ]
 
-    stmt = session.query(StudentProgress).filter(StudentProgress.student_id == student_id)
+    stmt = session.query(StudentProgress).filter(
+        StudentProgress.student_id == student_id
+    )
     progress_rows = stmt.all()
     if not progress_rows:
         return [
@@ -34,19 +38,27 @@ def recommend_learning(session: Session, student_id: Optional[str] = None) -> Li
     avg = sum(p.progress for p in progress_rows) / len(progress_rows)
 
     if avg < 40.0:
-        recommendations.append("Focus on core concepts: watch short videos and complete guided exercises.")
+        recommendations.append(
+            "Focus on core concepts: watch short videos and complete guided exercises."
+        )
         recommendations.append("Schedule daily 15-20 minute practice sessions.")
     elif avg < 75.0:
-        recommendations.append("You're progressing well — try mixed practice and timed quizzes.")
+        recommendations.append(
+            "You're progressing well — try mixed practice and timed quizzes."
+        )
         recommendations.append("Work on project-based assignments to apply concepts.")
     else:
-        recommendations.append("Great progress! Attempt advanced modules and challenge problems.")
+        recommendations.append(
+            "Great progress! Attempt advanced modules and challenge problems."
+        )
         recommendations.append("Consider mentoring peers to deepen understanding.")
 
     # course-specific tip example (pick lowest performing course)
     lowest = min(progress_rows, key=lambda r: r.progress)
     if lowest and lowest.progress < 60.0:
-        recommendations.append(f"Spend extra practice time on '{lowest.course}' (current {lowest.progress:.0f}%).")
+        recommendations.append(
+            f"Spend extra practice time on '{lowest.course}' (current {lowest.progress:.0f}%)."
+        )
 
     # If any course is very low, explicitly suggest an intervention plan
     struggles = [p for p in progress_rows if p.progress < 40.0]
@@ -59,7 +71,9 @@ def recommend_learning(session: Session, student_id: Optional[str] = None) -> Li
     return recommendations
 
 
-def record_progress(session: Session, student_id: str, course: str, progress: float) -> StudentProgress:
+def record_progress(
+    session: Session, student_id: str, course: str, progress: float
+) -> StudentProgress:
     # try to find existing record
     obj = (
         session.query(StudentProgress)
@@ -80,4 +94,8 @@ def record_progress(session: Session, student_id: str, course: str, progress: fl
 
 
 def get_progress(session: Session, student_id: int) -> List[StudentProgress]:
-    return session.query(StudentProgress).filter(StudentProgress.student_id == student_id).all()
+    return (
+        session.query(StudentProgress)
+        .filter(StudentProgress.student_id == student_id)
+        .all()
+    )

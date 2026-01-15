@@ -1,11 +1,15 @@
 from fastapi.testclient import TestClient
-from app.main import app
+
 from app.core.config import settings
+from app.main import app
 
 
 def run():
     client = TestClient(app)
-    login_data = {"username": settings.FIRST_SUPERUSER, "password": settings.FIRST_SUPERUSER_PASSWORD}
+    login_data = {
+        "username": settings.FIRST_SUPERUSER,
+        "password": settings.FIRST_SUPERUSER_PASSWORD,
+    }
     r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
     print("login status:", r.status_code)
     print(r.text)
@@ -17,5 +21,5 @@ def run():
         print(rt.text)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     run()

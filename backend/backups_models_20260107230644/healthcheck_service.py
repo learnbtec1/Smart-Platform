@@ -1,5 +1,6 @@
 from typing import Dict
 
+
 def get_health_status() -> Dict[str, str]:
     """Return a minimal health status dictionary.
 
