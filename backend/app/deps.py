@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+﻿from collections.abc import Mapping
 from types import SimpleNamespace
 from typing import Generator, Optional
 
@@ -12,7 +12,7 @@ from app.core.config import settings
 from . import crud, models
 from .database import SessionLocal
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/login/access-token")
 SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = "HS256"
 

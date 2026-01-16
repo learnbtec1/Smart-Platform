@@ -1,7 +1,28 @@
-﻿const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:10000";
+﻿const BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
+
+// in-memory token (preferred) — can be set by AuthContext
+let inMemoryToken: string | null = null;
+
+export function setAccessToken(token: string | null) {
+  inMemoryToken = token;
+  try {
+    if (typeof window !== 'undefined') {
+      if (token) localStorage.setItem('access_token', token);
+      else localStorage.removeItem('access_token');
+    }
+  } catch (e) {
+    // ignore
+  }
+}
+
+export function getAccessToken() {
+  if (inMemoryToken) return inMemoryToken;
+  if (typeof window !== 'undefined') return localStorage.getItem('access_token');
+  return null;
+}
 
 async function request(path: string, opts: RequestInit = {}) {
-  const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+  const token = getAccessToken();
   const headers: any = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${BASE}${path}`, { ...opts, headers });
@@ -17,4 +38,7 @@ export const api = {
   post: (p: string, body?: any) => request(p, { method: "POST", body: JSON.stringify(body) }),
   put: (p: string, body?: any) => request(p, { method: "PUT", body: JSON.stringify(body) }),
   del: (p: string) => request(p, { method: "DELETE" }),
+  BASE,
+  setAccessToken,
+  getAccessToken,
 };
