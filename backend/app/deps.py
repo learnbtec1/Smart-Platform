@@ -5,6 +5,8 @@ from typing import Generator, Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
+from jose.exceptions import ExpiredSignatureError
+import logging
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -14,7 +16,11 @@ from .database import SessionLocal
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/login/access-token")
 SECRET_KEY = settings.SECRET_KEY
-ALGORITHM = "HS256"
+# use the same ALGORITHM source as in core.security to avoid drift
+from app.core import security as _security
+ALGORITHM = getattr(_security, "ALGORITHM", "HS256")
+
+logger = logging.getLogger("btec.deps")
 
 
 def get_db() -> Generator:
@@ -34,11 +40,23 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
+        if not token:
+            logger.info("get_current_user: missing token")
+            raise credentials_exception
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         email: str = payload.get("sub")
         if email is None:
+            logger.info("get_current_user: token missing subject 'sub'")
             raise credentials_exception
-    except JWTError:
+    except ExpiredSignatureError as ex:
+        logger.info(f"get_current_user: token expired: {ex}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token has expired",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    except JWTError as ex:
+        logger.info(f"get_current_user: JWT error decoding token: {ex}")
         raise credentials_exception
     user = crud.get_user_by_email(db, email=email)
     if user is None:

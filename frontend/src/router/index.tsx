@@ -2,12 +2,9 @@ import { createBrowserRouter } from "react-router-dom";
 import AppLayout from "@/layout/AppLayout";
 
 // استيراد الصفحات
-import Login from "@/pages"; // لأن index.tsx هو الصفحة الرئيسية داخل pages
-import Dashboard from "@/pages/Dashboard";
-import Upload from "@/pages/Upload";
-import Results from "@/pages/Results";
-import Students from "@/pages/Students";
-import Assignments from "@/pages/Assignments";
+import Login from "../../pages"; // لأن index.tsx هو الصفحة الرئيسية داخل pages
+import Dashboard from "../../pages/dashboard";
+// Note: other pages (upload, results, students, assignments) not present in this workspace
 
 export const router = createBrowserRouter([
   // صفحة تسجيل الدخول
@@ -23,43 +20,5 @@ export const router = createBrowserRouter([
     ),
   },
 
-  // صفحة الرفع
-  {
-    path: "/upload",
-    element: (
-      <AppLayout>
-        <Upload />
-      </AppLayout>
-    ),
-  },
-
-  // صفحة النتائج
-  {
-    path: "/results",
-    element: (
-      <AppLayout>
-        <Results />
-      </AppLayout>
-    ),
-  },
-
-  // صفحة الطلاب
-  {
-    path: "/students",
-    element: (
-      <AppLayout>
-        <Students />
-      </AppLayout>
-    ),
-  },
-
-  // صفحة الواجبات
-  {
-    path: "/assignments",
-    element: (
-      <AppLayout>
-        <Assignments />
-      </AppLayout>
-    ),
-  },
+  // Additional pages were omitted from this workspace snapshot.
 ]);

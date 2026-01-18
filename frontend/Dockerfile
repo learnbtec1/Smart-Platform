@@ -4,7 +4,8 @@ WORKDIR /app
 
 # copy only package files first to leverage cache
 COPY package*.json ./
-RUN npm ci
+# Use `npm install` to allow installing new deps when lockfile is out of date in dev images
+RUN npm install
 
 # copy rest and build
 COPY . .

@@ -3,6 +3,7 @@ from app.api import (
     assessments, assignments, auth, chat, courses, files,
     items, learning_materials, users, virtual_tutor_router
 )
+from app.api.api_v1.endpoints import btec
 
 api_router = APIRouter()
 
@@ -19,3 +20,6 @@ api_router.include_router(virtual_tutor_router.router, prefix="/virtual-tutor", 
 
 # أي مسارات إضافية (اختيارية)
 # api_router.include_router(chat.router, prefix="/chat", tags=["chat"])
+
+# BTEC intelligence endpoints
+api_router.include_router(btec.router, prefix="/btec", tags=["btec"])

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../src/lib/api';
+import api from '../src/lib/api';
 import Router from 'next/router';
 
 export default function SignupPage() {
@@ -14,16 +14,7 @@ export default function SignupPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${api.BASE}/users/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, full_name: fullName }),
-      });
-      if (!res.ok) {
-        const json = await res.json().catch(() => null);
-        throw new Error((json && json.detail) || (await res.text()) || res.statusText);
-      }
-      const data = await res.json();
+      const data = await api.post('/users/signup', { email, password, full_name: fullName });
       // after signup, redirect to login
       Router.push('/login');
     } catch (err: any) {
@@ -39,7 +30,7 @@ export default function SignupPage() {
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: 12 }}>
           <label>Full name</label>
-          <input value={fullName} onChange={(e) => setFullName(e.target.value)} type="text" style={{ width: '100%' }} />
+          <input autoComplete="username" value={fullName} onChange={(e) => setFullName(e.target.value)} type="text" style={{ width: '100%' }} />
         </div>
         <div style={{ marginBottom: 12 }}>
           <label>Email</label>
@@ -47,9 +38,9 @@ export default function SignupPage() {
         </div>
         <div style={{ marginBottom: 12 }}>
           <label>Password</label>
-          <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required style={{ width: '100%' }} />
+          <input autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} type="password" required style={{ width: '100%' }} />
         </div>
-        <button type="submit" disabled={loading}>{loading ? 'Signing up...' : 'Sign up'}</button>
+        <button type="submit" disabled={loading}>{loading ? 'جاري التحميل...' : 'Sign up'}</button>
         {error && <div style={{ color: 'red', marginTop: 8 }}>{error}</div>}
       </form>
     </div>

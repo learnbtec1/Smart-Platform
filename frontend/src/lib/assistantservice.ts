@@ -3,7 +3,7 @@ import axios from 'axios';
 const API_URL = 'http://localhost:8000/api/v1/assistant';
 
 // دالة إرسال السؤال مع التخصص والمستوى
-export const askAssistant = async (question, level, major) => {
+export const askAssistant = async (question: string, level: string, major?: string): Promise<any> => {
   try {
     const response = await axios.post(`${API_URL}/`, {
       question: question,
@@ -20,7 +20,7 @@ export const askAssistant = async (question, level, major) => {
 };
 
 // دالة تحميل النموذج (مهم جداً: responseType: blob)
-export const downloadTemplate = async (level, unit = "1") => {
+export const downloadTemplate = async (level: string, unit: string = "1"): Promise<void> => {
   try {
     const response = await axios.get(`${API_URL}/download-template/${level}/${unit}`, {
       responseType: 'blob', // ضروري جداً لملفات الورد
@@ -35,7 +35,7 @@ export const downloadTemplate = async (level, unit = "1") => {
     link.click();
     
     // تنظيف الذاكرة
-    link.parentNode.removeChild(link);
+    if (link.parentNode) link.parentNode.removeChild(link);
     window.URL.revokeObjectURL(url);
   } catch (error) {
     console.error("Error downloading template:", error);

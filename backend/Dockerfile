@@ -1,7 +1,8 @@
 FROM python:3.11-slim
 
 WORKDIR /app
-COPY ./backend /app
+# build context is the `backend/` folder, copy its contents into the image
+COPY . /app
 
 RUN pip install --upgrade pip \
     && pip install -r requirements.txt

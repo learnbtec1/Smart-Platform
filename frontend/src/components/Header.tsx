@@ -4,27 +4,27 @@ import { useAuth } from '../context/AuthContext'
 import LogoutButton from './LogoutButton'
 
 export default function Header() {
-  const { isAuthenticated, token, user } = useAuth()
-  const displayName = user?.full_name || user?.email || null
+  const { user } = useAuth()
+  const displayName = user?.full_name || user?.email || 'تم تسجيل الدخول'
   return (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', borderBottom: '1px solid #eee' }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <Link href="/"> <a style={{ fontWeight: 700 }}>BTEC</a> </Link>
-        <nav style={{ display: 'flex', gap: 8 }}>
-          <Link href="/"> <a>Home</a> </Link>
-          <Link href="/about"> <a>About</a> </Link>
+    <header className="flex items-center justify-between p-4 border-b bg-white/70 backdrop-blur-sm sticky top-0 z-40">
+      <div className="flex items-center gap-4">
+        <Link href="/" className="font-bold text-lg">BTEC</Link>
+        <nav className="hidden md:flex gap-4">
+          <Link href="/">Home</Link>
+          <Link href="/about">About</Link>
         </nav>
       </div>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        {isAuthenticated ? (
+      <div className="flex items-center gap-4">
+        {user ? (
           <>
-            <span style={{ fontSize: 12, color: '#555' }}>{displayName ? `Signed in as ${displayName}` : 'Signed in'}</span>
+            <span className="text-sm text-slate-600">{displayName}</span>
             <LogoutButton />
           </>
         ) : (
           <>
-            <Link href="/login"><a>Login</a></Link>
-            <Link href="/signup"><a>Sign up</a></Link>
+            <Link href="/login" className="text-sm">تسجيل الدخول</Link>
+            <Link href="/signup" className="text-sm">إنشاء حساب</Link>
           </>
         )}
       </div>
